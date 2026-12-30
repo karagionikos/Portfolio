@@ -6,7 +6,8 @@
    <!-- Site Responsive on Mobile -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>Portfolio</title>
+  <title>Nikos Karageorgis — Portfolio</title>
+  <meta name="description" content="Portfolio of Nikos Karageorgis, Applied Informatics student and software developer in Thessaloniki. Explore it like a terminal." />
 
   <link rel="icon" href="favicon.ico">
 
@@ -154,6 +155,22 @@
       padding-bottom: 40px;
     }
 
+    /* Slim Scrollbar: just a 4px thumb, no track or arrows */
+    .screen::-webkit-scrollbar { width: 8px; }
+    .screen::-webkit-scrollbar-thumb
+    {
+      /* The clear border leaves a gap at the edge but can still be grabbed */
+      background: #FF800099 padding-box;
+      border: 2px solid transparent;
+      border-radius: 4px;
+    }
+
+    /* Firefox only: in Chrome these would bring the arrows back */
+    @supports not selector(::-webkit-scrollbar)
+    {
+      .screen { scrollbar-width: thin; scrollbar-color: #FF800099 transparent; }
+    }
+
     /* Blinking Block Cursor */
     .cursor
     {
@@ -193,10 +210,40 @@
       85% { opacity: 1; }
     }
 
+    /* Window Switches Off Like a CRT (close, exit) */
+    .window.closed
+    {
+      animation: power-off 500ms ease-in forwards;
+    }
+
+    @keyframes power-off
+    {
+      40% { filter: brightness(1); } /* only the line glows, no full-window flash */
+      50% { transform: scale(1, 0.004); filter: brightness(20); }
+      to  { transform: scale(0, 0.004); filter: brightness(20); visibility: hidden; }
+    }
+
+    /* Restart Message: covers the page so a tap anywhere works */
+    .restart
+    {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--dim);
+      font: 14px var(--font);
+      text-wrap: balance;
+    }
+
     /* Reduced motion: gentle fade instead of flicker, steady cursor */
     @media (prefers-reduced-motion: reduce)
     {
       .line.power-on { animation: fade 400ms ease both; }
+      .window.closed { animation-name: fade-out; }
       .cursor { animation: none; }
     }
 
@@ -205,12 +252,23 @@
       from { opacity: 0; }
     }
 
+    @keyframes fade-out
+    {
+      to { opacity: 0; visibility: hidden; }
+    }
+
     /* ===Line Types=== */
     /* Formatting and Wraps Long Lines */
     .line 
     {
       white-space: pre-wrap;
       word-break: break-word;
+    }
+
+    /* Blank Lines Keep Their Height */
+    .line:empty
+    {
+      height: 1.7em;
     }
 
     /* Orange Highlighted Text */
@@ -283,6 +341,7 @@
     .cmd-input 
     {
       flex: 1;
+      min-width: 0; /* lets it shrink to fit narrow phones */
       border: none;
       outline: none;
       font-family: var(--font);
@@ -297,7 +356,7 @@
     /* Placeholder Text */
     .cmd-input::placeholder 
     { 
-      color: #555;
+      color: var(--dim);
     }
 
     /* ===Mobile Responsiveness=== */
@@ -306,6 +365,9 @@
       .screen    { font-size: 12px; padding: 14px 12px 6px; }
       .input-row { padding: 8px 12px 12px; }
       .prompt-sym { font-size: 12px; }
+
+      /* Shrinks the banner so its rows never wrap on narrow phones */
+      .line.power-on { font-size: min(12px, 3.15vw); }
 
       /* 16px stops iPhone Safari zooming in when the input is tapped */
       .cmd-input  { font-size: 16px; }
@@ -356,10 +418,14 @@
     </div>
   </div>
 
+    <!-- Shown After close/exit -->
+    <button class="restart" id="restart" type="button" hidden>session closed. press any key or tap to restart</button>
+
   <script>
     /* ===DOM References=== */
     const screen = document.getElementById('screen');
     const input  = document.getElementById('cmd');
+    const restart = document.getElementById('restart');
 
     // Prompt text lives once, in the HTML input row
     const PROMPT = document.querySelector('.prompt-sym').textContent.trim();
@@ -375,57 +441,64 @@
 
       //About Page
       about: [
-        "Hey there,   I'm Nikos,   a  5th-year student  of   Applied Informatics",
-        "at  the  University  of  Macedonia.   Currently  an  engineering intern",
-        "working  on  a  data pipeline researching startups'  digital footprint.",
+        "Hi, I'm Nikos, a 5th-year Applied Informatics student at the University of Macedonia in Thessaloniki.",
         " ",
-        "I'm passionate about software engineering, data-driven problem-solving,",
-        "and  emerging  technologies.   I  enjoy  projects  merging  design  and",
-        "practical use  —  web dev,  algorithms, apps, AI, and LLM applications.",
+        "I'm also an engineering intern at Cruxivity, working on a data pipeline that researches startups' digital footprint.",
         " ",
-        "Through coursework and personal projects, I have gained experience with",
-        "programming languages   and   tools  for modern development frameworks.",
+        "I build web tools, desktop apps and systems programs, and I've done machine learning projects in my coursework. Right now I'm building BioVault, an offline research vault for life-science papers.",
         " ",
-        "Curious, adaptable, and  a lifelong learner — looking for opportunities",
-        "to grow, collaborate, and help build innovative solutions.",
+        "I care about how software looks and feels: clean, minimal, a bit retro, usually dark with one accent color.",
+        " ",
+        "I'm looking for opportunities to grow, collaborate and build useful things.",
       ],
 
       //Skills Page
       skills: [
+        "Languages:",
+        " • Python",
+        " • JavaScript",
+        " • TypeScript",
+        " • C",
+        " • C++",
+        " • C#",
+        " • Java",
+        " • SQL (MySQL)",
+        " • HTML",
+        " • CSS",
+        "------------- ",
+        "Frameworks:",
+        " • React",
+        " • Electron",
+        " • Node.js",
+        " • TensorFlow / Keras",
+        " • scikit-learn",
+        " • Unity",
+        "------------- ",
+        "Tools:",
+        " • Git & GitHub",
+        " • Vite",
+        " • Google Colab",
+        " • AI coding agents",
+        "------------- ",
         "Soft Skills:",
         " • Problem Solving",
         " • Critical Thinking",
         " • Adaptability",
         " • Teamwork",
-        "------------- ",
-        "Languages:",
-        " • Python",
-        " • C++",
-        " • C#",
-        " • C",
-        " • Java",
-        " • Javascript",
-        " • HTML",
-        " • CSS",
-        " • MySQL",
-        "------------- ",
-        "Tooling:",
-        " • Software Development & Coding Tools",
-        " • Large Language Models",
-        " • Collaboration & Management",
-        " • Specialized Development Tools",
       ],
 
       //Projects Page
       projects: [
-        { name: "Terminal Portfolio", desc: "This site — a terminal-style portfolio built in vanilla JS." },
-        { name: "Glyph", desc: "A browser-based ASCII art generator. Created with vanilla HTML, CSS, and JavaScript." },
-        { name: "Simple File System", desc: "A virtual disk-based file system simulator written in C." },
-        { name: "Music Controller App", desc: "A desktop Spotify remote control. Built with Electron + React + TypeScript." },
-        { name: "Unity 3rd Person Movement & Camera", desc: "3rd person movement and camera — using the 'Character Controller' & 'Cinemachine'." },
-        { name: "Classification Problem W/ Machine-Learning", desc: "Classification problem, solved W/ 8 different ML algorithms, presenting scores, graphs, and more." },
-        { name: "Neural Networks in Computer Vision", desc: "Code using Deep Learning models for image classification, utilizing Transfer Learning." },
-        { name: "Coffee Machine Energy Prediction", desc: "Focuses on Non-Intrusive Load Monitoring. Implemented a Neural Network built with Python." },
+        { name: "BioVault", desc: "An offline research vault for life-science papers. Searches PubMed, Europe PMC and OpenAlex, and links papers to your findings. Rust, Tauri, React. In progress." },
+        { name: "Nothing Design", desc: "An agent skill that teaches AI coding tools the principles behind Nothing's web design, without copying its look." },
+        { name: "Glyph", desc: "A browser-based ASCII art generator with a canvas for layering pieces. Vanilla JavaScript, no dependencies." },
+        { name: "Retro Music Player", desc: "A desktop Spotify remote styled as an early-2000s device, click wheel included. Electron, React, TypeScript." },
+        { name: "Simple File System", desc: "A file system simulator in C, with inodes, directories and a virtual disk that persists." },
+        { name: "Terminal Portfolio", desc: "This site. One HTML file, vanilla JavaScript." },
+        { name: "Bankruptcy Prediction", desc: "Compares eight machine learning models on imbalanced financial data. Python, scikit-learn." },
+        { name: "Neural Networks in Computer Vision", desc: "Compares dense and convolutional networks on MNIST, then transfers them to Fashion-MNIST. Team project." },
+        { name: "Coffee Machine Energy Prediction", desc: "Estimates one appliance's power use from a household's total, comparing RNN, LSTM and GRU models. Team project." },
+        { name: "Unity 3rd Person Movement & Camera", desc: "Character movement and camera in C#, using Character Controller and Cinemachine." },
       ],
 
       //Contact Page
@@ -450,13 +523,13 @@
 
       //Education Page
       education: [
-        "Currently Studying, Applied Informatics at University of Macedonia",
-        "",
+        "Applied Informatics, University of Macedonia, Thessaloniki",
+        "5th year, in progress",
       ],
 
       //Experience Page
       experience: [
-        { role: "Engineer, Business Developer & Digital Marketing Intern", company: "Cruxivity", period: "Current" },
+        { role: "Software Developer in Web Applications & Data Pipelines", company: "Cruxivity", period: "Current", desc: "Building a data pipeline that researches startups' digital footprint." },
       ],
     };
 
@@ -493,8 +566,9 @@
         { t: "orange", v: " ------------ " },
         { t: "indent", v: "banner" },
         { t: "indent", v: "clear" },
+        { t: "indent", v: "close" },
         DIVIDER,
-        { t: "dim",    v: "Tip: Tab autocompletes · ↑↓ for history" },
+        { t: "dim",    v: "Tip: Tab autocompletes · ↑↓ for history · any key skips typing" },
         { t: "", v: "" },
       ],
 
@@ -525,6 +599,7 @@
         ...data.experience.flatMap(e => [
           { t: "bold",   v: "> " + e.company + "  [" + e.period + "]" },
           { t: "indent", v: e.role },
+          { t: "indent", v: e.desc },
           { t: "", v: "" },
         ]),
       ],
@@ -540,6 +615,10 @@
         screen.innerHTML = ''; return showBanner();
       },
 
+      /* Close Window Commands */
+      close: () => closeWindow(),
+      exit:  () => closeWindow(),
+
       /* Date Command */
       date: () => [
         {v: new Date().toLocaleString()},
@@ -547,10 +626,18 @@
       ],
 
       /* Resume Command */
-      resume: () =>
+      resume: async () =>
       {
-        window.open("./CV.pdf", "_blank");
-        
+        // Only a definite "not found" counts as missing (the check itself can't run on file://)
+        const missing = await fetch("./CV.pdf", { method: "HEAD" }).then(r => !r.ok, () => false);
+
+        if (missing || !window.open("./CV.pdf", "_blank"))
+        return [
+          { t: "err", v: missing ? "The resume is not available right now." : "Your browser blocked the new tab." },
+          { t: "dim", v: missing ? "Type contact to ask me for it." : "Allow pop-ups for this site and try again." },
+          { t: "", v: "" },
+        ];
+
         return [
           { t: "dim", v: "[SYSTEM] Accessing resume file..." },
           { t: "orange", v: "Resume opened successfully." },
@@ -590,9 +677,37 @@
     {
       // Flicker only the new banner lines, never older output
       await addLines(getBanner().map(l => ({ ...l, t: l.t + ' power-on' })), 0);
-      screen.scrollTop = screen.scrollHeight;
       await sleep(800); // longest delay + duration (150ms + 600ms)
     }
+
+    /* ===Close the Window, Restart on Any Key or Tap=== */
+    async function closeWindow()
+    {
+      const win = document.querySelector('.window');
+
+      win.classList.add('closed');
+      await sleep(500); // power-off duration
+
+      restart.hidden = false;
+      restart.focus();
+
+      await new Promise(resolve =>
+      {
+        restart.onclick = resolve;
+        // Ignore repeats, so holding Enter on "close" doesn't restart straight away
+        restart.onkeydown = e => { if (!e.repeat) resolve(); };
+      });
+
+      restart.hidden = true;
+      screen.innerHTML = '';
+      win.classList.remove('closed');
+      await bootSequence();
+    }
+
+    /* ===Typing State=== */
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let busy = false;       // output is printing, so Enter must not start another command
+    let skipTyping = false; // a key or tap prints the rest at once
 
     /* ===Render Lines==== */
     async function addLines(lines, speed = 8)
@@ -604,11 +719,14 @@
       {
         const d = document.createElement('div');
         d.className = 'line' + (t ? ' ' + t : '');
+
+        // Screen readers skip the ASCII art and dividers
+        if (!/\w/.test(v)) d.setAttribute('aria-hidden', 'true');
         
         screen.appendChild(d);
         
         // Speed 0 = print instantly
-        if (!speed)
+        if (!speed || skipTyping || reducedMotion.matches)
         {
           d.textContent = v;
           continue;
@@ -617,6 +735,12 @@
         // Type line character-by-character
         for (let i = 0; i < v.length; i++)
         {
+          if (skipTyping)
+          {
+            d.textContent = v;
+            break;
+          }
+
           d.textContent += v[i];
           screen.scrollTop = screen.scrollHeight;
 
@@ -627,6 +751,7 @@
         await sleep(20);
       }
 
+      screen.scrollTop = screen.scrollHeight;
       screen.setAttribute('aria-busy', 'false');
     }
 
@@ -666,8 +791,8 @@
     /* Adds Boot Sequence */
     async function bootSequence()
     {
-      // Disable typing during boot
-      input.disabled = true;
+      // Commands wait until boot finishes
+      busy = true;
 
       for (const [v, ms] of [
         ["[SYSTEM] Initializing portfolio system...", 400],
@@ -684,10 +809,9 @@
       screen.innerHTML = '';
       await showBanner();
 
-      // Re-enable typing AFTER boot finishes
-      input.disabled = false;
+      busy = false;
       input.focus();
-}
+    }
 
     /* ===Show User Command in Terminal=== */
     function echoCmd(raw) 
@@ -771,6 +895,13 @@
     /* ===Keyboard Input=== */
     input.addEventListener('keydown', e => 
     {
+      /* While output prints, a key skips the typing and Enter does nothing else */
+      if (busy)
+      {
+        if (!e.repeat) skipTyping = true;
+        if (e.key === 'Enter') return;
+      }
+
       /* Enter = execute command */
       if (e.key === 'Enter') 
       {
@@ -779,19 +910,17 @@
         // Clear input
         input.value = '';
 
-        // Run command, locked so outputs can't interleave
-        input.disabled = true;
-        run(val).finally(() => { input.disabled = false; input.focus(); });
+        // Locked so outputs can't interleave. The input stays enabled, or phones close the keyboard
+        busy = true;
+        skipTyping = false;
+        run(val).finally(() => { busy = false; });
       }
 
-      /* Tab Autocomplete */
-      else if (e.key === 'Tab')
+      /* Tab Autocomplete (empty input and Shift+Tab still move focus, e.g. to the links) */
+      else if (e.key === 'Tab' && !e.shiftKey && input.value.trim())
       {
         e.preventDefault();
         const value = input.value.trim().toLowerCase();
-        
-        if (!value) 
-        return;
         
         const commands = Object.keys(COMMANDS);
         const matches = commands.filter
@@ -827,7 +956,7 @@
           input.value = history[histIdx];
         } 
         
-        else 
+        else if (histIdx === 0)
         {
           histIdx = -1;
           input.value = '';
@@ -835,10 +964,14 @@
       }
     });
 
-    /* ===Click Terminal to Focus=== */
+    /* ===Click Terminal to Focus, or Skip Typing=== */
     document
       .querySelector('.window')
-      .addEventListener('click', () => { if (!getSelection().toString()) input.focus(); });
+      .addEventListener('click', () =>
+      {
+        skipTyping = true; // reset when the next command starts
+        if (!getSelection().toString()) input.focus();
+      });
 
     /* ===Initialize Terminal=== */
     // Show Startup Banner
