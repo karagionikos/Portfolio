@@ -14,7 +14,7 @@ This is a personal portfolio.
 - **Boot sequence** — a `[SYSTEM]` startup log that types itself out, then clears for the banner
 - **Phosphor banner** — the ASCII banner flickers on row by row, like an old CRT warming up
 - **CRT touches** — faint scanlines and a glowing block cursor
-- **Typing animation** — command output is typed out character by character
+- **Typing animation** — command output is typed out character by character; any key or tap skips it
 - **Command history** — `↑` / `↓` to cycle through previous commands
 - **Autocomplete** — `Tab` completes a command
 - **Command suggestions** — a typo gets a "Did you mean …?" hint
@@ -27,7 +27,7 @@ This is a personal portfolio.
 |--------------|-----------------------------------|
 | `help`       | List available commands           |
 | `about`      | Who I am                          |
-| `skills`     | Soft skills, languages and tools  |
+| `skills`     | Languages, frameworks and tools   |
 | `projects`   | Things I've built                 |
 | `education`  | Studies                           |
 | `experience` | Work experience                   |
@@ -36,6 +36,7 @@ This is a personal portfolio.
 | `date`       | Show the current date and time    |
 | `banner`     | Show the welcome banner           |
 | `clear`      | Clear the screen                  |
+| `close`      | Close the window (or `exit`)      |
 
 ## Run locally
 
